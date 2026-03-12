@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="manifest" href="./manifest.json">
+<title>Решения</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #141414;
+    --border: #1e1e1e;
+    --border-focus: #333;
+    --text: #e0e0e0;
+    --text-dim: #888;
+    --text-muted: #555;
+    --accent: #e0e0e0;
+    --green: #4a9a6b;
+    --green-bg: #1a2e1f;
+    --red: #884444;
+    --red-bright: #cc4444;
+    --font: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px env(safe-area-inset-bottom, 20px);
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: var(--font);
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: opacity 0.15s, border-color 0.15s;
+  }
+  .btn:active { opacity: 0.7; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 6px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .btn-primary:disabled { opacity: 0.25; cursor: default; }
+
+  .btn-secondary {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .btn-icon {
+    background: none;
+    border: 1px solid var(--border-focus);
+    color: var(--text-dim);
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Filters ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .filter-btn {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font);
+    color: var(--text-muted);
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s;
+  }
+  .filter-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  /* ── Cards ── */
+  .card-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .card {
+    display: block;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font);
+    transition: border-color 0.15s;
+  }
+  .card:active { border-color: var(--border-focus); }
+
+  .card-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .card-text {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.4;
+    flex: 1;
+  }
+  .card-text.resolved {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  .card-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+  .empty p {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0 auto 32px;
+  }
+
+  /* ── Form ── */
+  .form { padding-bottom: 100px; }
+
+  .field { margin-bottom: 24px; }
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #b0b0b0;
+    margin-bottom: 4px;
+    letter-spacing: 0.01em;
+  }
+  .field-hint {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .field textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: var(--font);
+    padding: 12px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field textarea:focus { border-color: var(--border-focus); }
+  .field textarea::placeholder { color: var(--text-muted); }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .form-actions .btn-primary { flex: 1; }
+
+  /* ── View ── */
+  .view { padding-bottom: 100px; }
+
+  .view-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .view-date { font-size: 12px; color: var(--text-muted); }
+  .view-badge {
+    font-size: 11px;
+    color: var(--green);
+    background: var(--green-bg);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .view-field { margin-bottom: 24px; }
+  .view-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b0b0b0;
+    margin-bottom: 6px;
+  }
+  .view-field-text {
+    margin: 0;
+    color: #ccc;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .view-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+  }
+  .btn-resolve { color: var(--green); }
+  .btn-reopen { color: var(--text-dim); }
+  .btn-delete { color: var(--red); margin-left: auto; }
+  .btn-delete-confirm { color: var(--red-bright); border-color: var(--red-bright); margin-left: auto; }
+
+  .no-results {
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 40px;
+    font-size: 14px;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeIn 0.2s ease-out; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const STORAGE_KEY = 'decisions-data';
+const FIELDS = [
+  { id: 'what', label: 'Что я решаю?', hint: 'Одним предложением, конкретно. Не «что делать с работой», а «принять оффер от X или остаться».', rows: 2 },
+  { id: 'options', label: 'Варианты', hint: 'Все варианты, включая «ничего не делать».', rows: 3 },
+  { id: 'fear', label: 'Чего я боюсь?', hint: 'Честно. Неназванный страх управляет решением.', rows: 3 },
+  { id: 'worst', label: 'Worst case → переживу?', hint: 'По каждому варианту — что случится в худшем случае и обратимо ли это.', rows: 3 },
+  { id: 'info', label: 'Информации не хватает или я тяну?', hint: 'Если не хватает — какой именно и где взять. Если тяну — решай сейчас.', rows: 3 },
+];
+
+let state = {
+  decisions: [],
+  view: 'list',      // list | new | view | edit
+  current: null,
+  draft: {},
+  filter: 'open',    // open | all
+  confirmDelete: false,
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function save(decisions) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions));
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+
+function formatDateFull(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function hasDraft() {
+  return FIELDS.some(f => (state.draft[f.id] || '').trim());
+}
+
+// ── Rendering ──
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  const title = { list: 'Решения', new: 'Новое решение', edit: 'Редактирование', view: 'Решение' }[state.view];
+
+  html += `<div class="header">
+    <h1>${title}</h1>
+    ${state.view === 'list' && state.decisions.length ? `<button class="btn btn-icon" onclick="goNew()">+</button>` : ''}
+  </div>`;
+
+  if (state.view === 'list') html += renderList();
+  else if (state.view === 'new') html += renderForm(false);
+  else if (state.view === 'edit') html += renderForm(true);
+  else if (state.view === 'view') html += renderView();
+
+  app.innerHTML = html;
+
+  // Auto-resize textareas
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+  });
+}
+
+function renderList() {
+  if (!state.decisions.length) {
+    return `<div class="empty animate-in">
+      <div class="empty-icon">⚖</div>
+      <p>Есть решение, которое ты откладываешь прямо сейчас?</p>
+      <button class="btn btn-primary" onclick="goNew()">Записать решение</button>
+    </div>`;
+  }
+
+  const filtered = state.filter === 'open'
+    ? state.decisions.filter(d => !d.resolved)
+    : state.decisions;
+
+  let html = `<div class="filters">
+    <button class="filter-btn ${state.filter === 'open' ? 'active' : ''}" onclick="setFilter('open')">Открытые</button>
+    <button class="filter-btn ${state.filter === 'all' ? 'active' : ''}" onclick="setFilter('all')">Все</button>
+  </div>`;
+
+  if (!filtered.length) {
+    html += `<p class="no-results">Нет открытых решений</p>`;
+    return html;
+  }
+
+  html += '<div class="card-list animate-in">';
+  filtered.forEach((d, i) => {
+    const text = escHtml(d.what || 'Без формулировки');
+    const cls = d.resolved ? 'card-text resolved' : 'card-text';
+    html += `<button class="card" onclick="openDecision(${i}, '${state.filter}')">
+      <div class="card-inner">
+        <p class="${cls}">${text}</p>
+        <span class="card-date">${formatDate(d.created)}</span>
+      </div>
+    </button>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderForm(isEdit) {
+  let html = '<div class="form animate-in">';
+  FIELDS.forEach(f => {
+    const val = escAttr(state.draft[f.id] || '');
+    html += `<div class="field">
+      <label class="field-label">${f.label}</label>
+      <p class="field-hint">${f.hint}</p>
+      <textarea rows="${f.rows}" placeholder="..." oninput="updateDraft('${f.id}', this.value)">${val}</textarea>
+    </div>`;
+  });
+
+  const disabled = hasDraft() ? '' : 'disabled';
+  const saveLabel = isEdit ? 'Обновить' : 'Сохранить';
+  const cancelAction = isEdit ? 'goView()' : 'goList()';
+
+  html += `<div class="form-actions">
+    <button class="btn btn-secondary" onclick="${cancelAction}">Назад</button>
+    <button class="btn btn-primary" ${disabled} onclick="${isEdit ? 'handleUpdate()' : 'handleSave()'}">${saveLabel}</button>
+  </div></div>`;
+  return html;
+}
+
+function renderView() {
+  const d = state.current;
+  if (!d) return '';
+
+  let html = '<div class="view animate-in">';
+  html += `<div class="view-meta">
+    <span class="view-date">${formatDateFull(d.created)}</span>
+    ${d.resolved ? '<span class="view-badge">решено</span>' : ''}
+  </div>`;
+
+  FIELDS.forEach(f => {
+    const val = (d[f.id] || '').trim();
+    if (!val) return;
+    html += `<div class="view-field">
+      <label class="view-field-label">${f.label}</label>
+      <p class="view-field-text">${escHtml(val)}</p>
+    </div>`;
+  });
+
+  const resolveBtn = d.resolved
+    ? `<button class="btn btn-secondary btn-reopen" onclick="toggleResolved()">Открыть</button>`
+    : `<button class="btn btn-secondary btn-resolve" onclick="toggleResolved()">Решено ✓</button>`;
+
+  const deleteBtn = state.confirmDelete
+    ? `<button class="btn btn-secondary btn-delete-confirm" onclick="handleDelete()">Точно удалить</button>`
+    : `<button class="btn btn-secondary btn-delete" onclick="confirmDel()">Удалить</button>`;
+
+  html += `<div class="view-actions">
+    <button class="btn btn-secondary" onclick="goList()">Назад</button>
+    <button class="btn btn-secondary" onclick="startEdit()">Править</button>
+    ${resolveBtn}
+    ${deleteBtn}
+  </div></div>`;
+  return html;
+}
+
+// ── Actions ──
+
+function goList() {
+  state.view = 'list';
+  state.current = null;
+  state.confirmDelete = false;
+  render();
+}
+
+function goNew() {
+  state.draft = {};
+  state.view = 'new';
+  render();
+}
+
+function goView() {
+  state.view = 'view';
+  state.confirmDelete = false;
+  render();
+}
+
+function setFilter(f) {
+  state.filter = f;
+  render();
+}
+
+function openDecision(index, filter) {
+  const list = filter === 'open'
+    ? state.decisions.filter(d => !d.resolved)
+    : state.decisions;
+  state.current = list[index];
+  state.view = 'view';
+  state.confirmDelete = false;
+  render();
+}
+
+function updateDraft(field, value) {
+  state.draft[field] = value;
+  // Update save button state without full re-render
+  const btn = document.querySelector('.form-actions .btn-primary');
+  if (btn) btn.disabled = !hasDraft();
+}
+
+function handleSave() {
+  const entry = {
+    ...state.draft,
+    id: Date.now().toString(),
+    created: new Date().toISOString(),
+    resolved: false,
+  };
+  state.decisions.unshift(entry);
+  save(state.decisions);
+  goList();
+}
+
+function handleUpdate() {
+  const idx = state.decisions.findIndex(d => d.id === state.current.id);
+  if (idx !== -1) {
+    Object.assign(state.decisions[idx], state.draft);
+    state.current = state.decisions[idx];
+    save(state.decisions);
+  }
+  goView();
+}
+
+function startEdit() {
+  state.draft = {};
+  FIELDS.forEach(f => state.draft[f.id] = state.current[f.id] || '');
+  state.view = 'edit';
+  render();
+}
+
+function toggleResolved() {
+  const idx = state.decisions.findIndex(d => d.id === state.current.id);
+  if (idx !== -1) {
+    state.decisions[idx].resolved = !state.decisions[idx].resolved;
+    state.current = state.decisions[idx];
+    save(state.decisions);
+  }
+  render();
+}
+
+function confirmDel() {
+  state.confirmDelete = true;
+  render();
+}
+
+function handleDelete() {
+  state.decisions = state.decisions.filter(d => d.id !== state.current.id);
+  save(state.decisions);
+  goList();
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function escAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Init ──
+state.decisions = load();
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
